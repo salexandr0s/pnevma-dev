@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pnevma — Terminal-First AI Execution Workspace</title>
   <meta name="description" content="A terminal-first execution workspace for AI-agent-driven software delivery. Native macOS, built with Rust and Swift.">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <style>
     *,
     *::before,
@@ -19,9 +21,9 @@
       --text: #FFFFFF;
       --text-muted: rgba(255, 255, 255, 0.6);
       --text-faint: rgba(255, 255, 255, 0.4);
-      --accent: #6E56CF;
-      --accent-hover: #7C6BD6;
-      --accent-glow: rgba(110, 86, 207, 0.15);
+      --accent: #3B82F6;
+      --accent-hover: #60A5FA;
+      --accent-glow: rgba(59, 130, 246, 0.15);
       --card-bg: rgba(255, 255, 255, 0.04);
       --card-border: rgba(255, 255, 255, 0.08);
       --card-border-hover: rgba(255, 255, 255, 0.14);
@@ -40,6 +42,75 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .bg-gradient {
+      position: fixed;
+      inset: -200px;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .bg-gradient::before,
+    .bg-gradient::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      will-change: transform;
+    }
+
+    .bg-gradient::before {
+      width: 700px;
+      height: 700px;
+      background: #2A2A2E;
+      opacity: 0.6;
+      top: 5%;
+      left: 0%;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+
+    .bg-gradient::after {
+      width: 600px;
+      height: 600px;
+      background: #1E1E22;
+      opacity: 0.55;
+      bottom: 5%;
+      right: 0%;
+      animation: drift2 15s ease-in-out infinite alternate;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      will-change: transform;
+      width: 500px;
+      height: 500px;
+      background: #242428;
+      opacity: 0.5;
+      top: 40%;
+      left: 50%;
+      animation: drift3 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(150px, 100px) scale(1.2); }
+      100% { transform: translate(-80px, 200px) scale(0.9); }
+    }
+
+    @keyframes drift2 {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(-120px, -150px) scale(1.25); }
+      100% { transform: translate(100px, -80px) scale(0.85); }
+    }
+
+    @keyframes drift3 {
+      0%   { transform: translate(-50%, 0) scale(1); }
+      50%  { transform: translate(-30%, -100px) scale(1.2); }
+      100% { transform: translate(-60%, 80px) scale(0.9); }
     }
 
     a {
@@ -70,9 +141,19 @@
     }
 
     .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       font-size: 1.125rem;
       font-weight: 600;
       letter-spacing: -0.02em;
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .nav-links {
@@ -81,7 +162,8 @@
     }
 
     .nav-links a {
-      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
       color: var(--text-muted);
       transition: color 300ms var(--ease);
     }
@@ -89,6 +171,11 @@
     .nav-links a:hover,
     .nav-links a:focus-visible {
       color: var(--text);
+    }
+
+    .nav-links svg {
+      width: 20px;
+      height: 20px;
     }
 
     a:focus-visible {
@@ -109,6 +196,9 @@
     }
 
     .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       opacity: 0;
       transform: translateY(24px);
       animation: fadeUp 800ms var(--ease) 200ms forwards;
@@ -121,12 +211,20 @@
       }
     }
 
+    .hero-icon {
+      width: 128px;
+      height: 128px;
+      margin-bottom: 2rem;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
     .hero h1 {
       font-size: clamp(2.5rem, 6vw, 4.5rem);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.1;
-      max-width: 720px;
+      max-width: 480px;
     }
 
     .hero p {
@@ -167,10 +265,62 @@
       height: 16px;
     }
 
-    .system-req {
-      margin-top: 1.25rem;
+    .hero .system-req {
+      margin-top: 0.5rem;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ── Showcase ── */
+    .showcase {
+      padding: 0 2rem 5rem;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .showcase-item {
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+      background: var(--card-bg);
+      transition: transform 300ms var(--ease), box-shadow 300ms var(--ease), border-color 300ms var(--ease);
+    }
+
+    .showcase-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px var(--accent-glow);
+      border-color: var(--card-border-hover);
+    }
+
+    .showcase-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .showcase-item .caption {
+      padding: 0.875rem 1rem;
       font-size: 0.8125rem;
-      color: var(--text-faint);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .showcase-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* ── Features ── */
@@ -214,7 +364,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(110, 86, 207, 0.1);
+      background: rgba(59, 130, 246, 0.1);
       border-radius: 10px;
       margin-bottom: 1rem;
     }
@@ -245,13 +395,18 @@
     /* ── Footer ── */
     footer {
       border-top: 1px solid var(--card-border);
-      padding: 2rem;
-      text-align: center;
+      padding: 1.5rem 2rem;
       font-size: 0.8125rem;
       color: var(--text-faint);
       display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
     }
 
     footer a {
@@ -262,6 +417,12 @@
     footer a:hover,
     footer a:focus-visible {
       color: var(--text);
+    }
+
+    .footer-links svg {
+      width: 16px;
+      height: 16px;
+      vertical-align: -2px;
     }
 
     /* ── Responsive ── */
@@ -304,17 +465,21 @@
 </head>
 <body>
 
+  <div class="bg-gradient" aria-hidden="true"><div class="bg-orb"></div></div>
+
   <nav aria-label="Main navigation">
-    <span class="wordmark">Pnevma</span>
+    <span class="wordmark"><img src="icon.png" alt="" class="nav-icon" width="24" height="24">Pnevma</span>
     <div class="nav-links">
-      <a href="https://github.com/salexandr0s/pnevma" aria-label="GitHub repository">GitHub</a>
-      <a href="https://github.com/salexandr0s/pnevma/wiki" aria-label="Documentation">Docs</a>
+      <a href="https://github.com/salexandr0s/pnevma/wiki" aria-label="Documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6M8 11h4"/></svg></a>
+      <a href="https://github.com/salexandr0s/pnevma" aria-label="GitHub repository"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></a>
+      <a href="https://github.com/salexandr0s/pnevma/releases" aria-label="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 19h16"/></svg></a>
     </div>
   </nav>
 
   <main>
     <section class="hero" id="hero">
       <div class="hero-content">
+        <img src="icon.png" alt="Pnevma icon" class="hero-icon" width="128" height="128">
         <h1>Terminal-first workspace for AI agents</h1>
         <p>A native macOS execution environment for AI-agent-driven software delivery. One terminal, many agents, zero friction.</p>
         <a class="cta" href="https://github.com/salexandr0s/pnevma/releases">
@@ -323,7 +488,25 @@
           </svg>
           Download for macOS
         </a>
-        <p class="system-req">Requires macOS 14 Sonoma or later · Apple Silicon or Intel</p>
+        <p class="system-req">macOS 14+ · Apple Silicon or Intel</p>
+      </div>
+    </section>
+
+    <section class="showcase" id="showcase">
+      <div class="showcase-grid">
+        <div class="showcase-item">
+          <!-- Replace src with your screenshot -->
+          <img src="screenshots/screen-1.png" alt="Pnevma workspace overview">
+          <div class="caption">Workspace overview</div>
+        </div>
+        <div class="showcase-item">
+          <img src="screenshots/screen-2.png" alt="Pnevma agent orchestration">
+          <div class="caption">Agent orchestration</div>
+        </div>
+        <div class="showcase-item">
+          <img src="screenshots/screen-3.png" alt="Pnevma terminal session">
+          <div class="caption">Terminal session</div>
+        </div>
       </div>
     </section>
 
@@ -384,7 +567,7 @@
               <circle cx="12" cy="12" r="9"/>
               <path d="M3.6 9h16.8M3.6 15h16.8"/>
               <ellipse cx="12" cy="12" rx="4" ry="9"/>
-              <rect x="9" y="9" width="6" height="6" rx="1" fill="rgba(110,86,207,0.2)" stroke="var(--accent)"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" fill="rgba(59,130,246,0.2)" stroke="var(--accent)"/>
               <path d="M11 12h2" stroke-width="1.2"/>
             </svg>
           </div>
@@ -408,8 +591,12 @@
   </main>
 
   <footer>
-    <span>MIT License · <a href="https://github.com/salexandr0s/pnevma">GitHub</a></span>
-    <span>Built with Rust and Swift</span>
+    <span>MIT License · Built with Rust and Swift</span>
+    <div class="footer-links">
+      <a href="https://github.com/salexandr0s/pnevma/wiki" aria-label="Documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6M8 11h4"/></svg> Docs</a>
+      <a href="https://github.com/salexandr0s/pnevma" aria-label="GitHub repository"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg> GitHub</a>
+      <a href="https://github.com/salexandr0s/pnevma/releases" aria-label="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 3v12M6 11l6 6 6-6M4 19h16"/></svg> Download</a>
+    </div>
   </footer>
 
   <script>
