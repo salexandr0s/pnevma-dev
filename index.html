@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pnevma — Terminal-First AI Execution Workspace</title>
+  <meta name="description" content="A terminal-first execution workspace for AI-agent-driven software delivery. Native macOS, built with Rust and Swift.">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0E0E10;
+      --text: #FFFFFF;
+      --text-muted: rgba(255, 255, 255, 0.6);
+      --text-faint: rgba(255, 255, 255, 0.4);
+      --accent: #6E56CF;
+      --accent-hover: #7C6BD6;
+      --accent-glow: rgba(110, 86, 207, 0.15);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-border-hover: rgba(255, 255, 255, 0.14);
+      --font: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 3.5rem;
+      transition: background 300ms var(--ease), backdrop-filter 300ms var(--ease);
+    }
+
+    nav.scrolled {
+      background: rgba(14, 14, 16, 0.8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .wordmark {
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      transition: color 300ms var(--ease);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text);
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 100vh;
+      padding: 6rem 2rem 4rem;
+    }
+
+    .hero-content {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 800ms var(--ease) 200ms forwards;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      max-width: 720px;
+    }
+
+    .hero p {
+      margin-top: 1.25rem;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 540px;
+      line-height: 1.5;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2.5rem;
+      padding: 0.75rem 1.75rem;
+      background: var(--accent);
+      color: var(--text);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border-radius: 10px;
+      transition: background 300ms var(--ease), transform 300ms var(--ease), box-shadow 300ms var(--ease);
+    }
+
+    .cta:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 24px var(--accent-glow);
+    }
+
+    .cta:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .cta svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .system-req {
+      margin-top: 1.25rem;
+      font-size: 0.8125rem;
+      color: var(--text-faint);
+    }
+
+    /* ── Features ── */
+    .features {
+      padding: 4rem 2rem 6rem;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 3rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      transition: transform 300ms var(--ease), box-shadow 300ms var(--ease), border-color 300ms var(--ease);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px var(--accent-glow);
+      border-color: var(--card-border-hover);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(110, 86, 207, 0.1);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .card-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--text-faint);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    footer a {
+      color: var(--text-muted);
+      transition: color 300ms var(--ease);
+    }
+
+    footer a:hover,
+    footer a:focus-visible {
+      color: var(--text);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      nav {
+        padding: 0 1.25rem;
+      }
+
+      .features {
+        padding: 3rem 1.25rem 5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 5rem 1.25rem 3rem;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .features h2 {
+        font-size: 1.375rem;
+      }
+
+      .nav-links {
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav aria-label="Main navigation">
+    <span class="wordmark">Pnevma</span>
+    <div class="nav-links">
+      <a href="https://github.com/salexandr0s/pnevma" aria-label="GitHub repository">GitHub</a>
+      <a href="https://github.com/salexandr0s/pnevma/wiki" aria-label="Documentation">Docs</a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <h1>Terminal-first workspace for AI agents</h1>
+        <p>A native macOS execution environment for AI-agent-driven software delivery. One terminal, many agents, zero friction.</p>
+        <a class="cta" href="https://github.com/salexandr0s/pnevma/releases">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 1v10M4 7l4 4 4-4M2 13h12"/>
+          </svg>
+          Download for macOS
+        </a>
+        <p class="system-req">Requires macOS 14 Sonoma or later · Apple Silicon or Intel</p>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <h2>Built for how agents actually work</h2>
+      <div class="grid">
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <path d="M7 15h4M7 9l3 3-3 3"/>
+            </svg>
+          </div>
+          <h3>Embedded Terminal</h3>
+          <p>Ghostty-powered terminal, native and fast. No Electron, no web views — real AppKit performance.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2a7 7 0 0 1 7 7c0 2.8-1.6 5.2-4 6.3V17a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1.7C6.6 14.2 5 11.8 5 9a7 7 0 0 1 7-7Z"/>
+              <path d="M9 21h6M10 17v1M14 17v1"/>
+              <path d="M15 8l-1.5 2h3L15 12" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <h3>AI Agent Orchestration</h3>
+          <p>Run Claude Code, Codex, or any agent from one workspace. Manage sessions, context, and output in parallel.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="7" cy="7" r="3"/>
+              <circle cx="17" cy="17" r="3"/>
+              <path d="M7 10v2a3 3 0 0 0 3 3h4"/>
+            </svg>
+          </div>
+          <h3>Git Worktrees</h3>
+          <p>One task, one branch, one worktree. Always isolated. Agents never step on each other's work.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="4" rx="1"/>
+              <rect x="4" y="10" width="16" height="4" rx="1"/>
+              <rect x="4" y="16" width="16" height="4" rx="1"/>
+            </svg>
+          </div>
+          <h3>Context Compiler</h3>
+          <p>Auto-assembles scope, diffs, and CLAUDE.md for every agent. The right context, every time.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.6 9h16.8M3.6 15h16.8"/>
+              <ellipse cx="12" cy="12" rx="4" ry="9"/>
+              <rect x="9" y="9" width="6" height="6" rx="1" fill="rgba(110,86,207,0.2)" stroke="var(--accent)"/>
+              <path d="M11 12h2" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <h3>Remote Access</h3>
+          <p>TLS + auth server for accessing your workspace anywhere. Secure tunnels, no port forwarding.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 12l2 2 4-4"/>
+              <circle cx="12" cy="12" r="9"/>
+            </svg>
+          </div>
+          <h3>Issue Tracking</h3>
+          <p>Linear integration with state sync and transitions. Issues flow from board to branch to commit.</p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>MIT License · <a href="https://github.com/salexandr0s/pnevma">GitHub</a></span>
+    <span>Built with Rust and Swift</span>
+  </footer>
+
+  <script>
+    const nav = document.querySelector("nav");
+    const onScroll = () => {
+      nav.classList.toggle("scrolled", window.scrollY > 20);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  </script>
+
+</body>
+</html>
